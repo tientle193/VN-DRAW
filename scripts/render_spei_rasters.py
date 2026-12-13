@@ -4,10 +4,9 @@ Output PNGs use the same EPSG:3857 frame as the existing GWR SPEI overlays
 (static/rasters/gwr/*.png, bounds = GWR_RASTER_BOUNDS in src/lib/data/gwrRegistry.ts),
 upsampled 4x so cell edges stay crisp, with nearest-neighbour sampling.
 
-Colour ramp: 5-stop linear ramp clamped to [-2, +2], recovered from the existing
-GWR SPEI PNGs (sampled against LISA point predictions):
-    -2 (199,6,5) red  ->  -1 (248,129,33) orange  ->  0 (164,252,61) lime
-    -> +1 (41,185,233) cyan  ->  +2 (10,1,238) blue
+Colour ramp: 5-stop linear ramp clamped to [-2, +2], matching the legend bar
+(.spei-bar in src/lib/components/IndicatorPanel.svelte):
+    -2 #d7191c  ->  -1 #fdae61  ->  0 #ffffbf  ->  +1 #abd9e9  ->  +2 #2c7bb6
 NoData is transparent.
 
 Usage: python scripts/render_spei_rasters.py static/rasters/spi2026
@@ -28,7 +27,7 @@ W, H = 88, 190
 UPSAMPLE = 4
 
 STOPS = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
-COLOURS = np.array([[199, 6, 5], [248, 129, 33], [164, 252, 61], [41, 185, 233], [10, 1, 238]], float)
+COLOURS = np.array([[0xd7, 0x19, 0x1c], [0xfd, 0xae, 0x61], [0xff, 0xff, 0xbf], [0xab, 0xd9, 0xe9], [0x2c, 0x7b, 0xb6]], float)
 R = 6378137.0
 
 
