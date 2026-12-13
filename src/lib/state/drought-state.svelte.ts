@@ -14,7 +14,15 @@ export type Basemap = 'satellite' | 'street';
 // SPEI Types
 export type LayerCategory = 'drought' | 'spei';
 export type SpeiSubtype = 'gwr' | 'lisa';
-export const VALID_SPEI_YEARS = [2015, 2020] as const;
+export const VALID_SPEI_YEARS = [2015, 2020, 2026] as const;
+/** LISA clusters only exist for these years; 2026 is raster-only. */
+export const LISA_SPEI_YEARS = [2015, 2020] as const;
+/** Months available per SPEI year (default: all 12). */
+const SPEI_MONTHS_BY_YEAR: Record<number, number> = { 2026: 8 };
+
+function speiYearsFor(sub: SpeiSubtype): readonly number[] {
+	return sub === 'lisa' ? LISA_SPEI_YEARS : VALID_SPEI_YEARS;
+}
 
 function cacheKey(indicator: IndicatorId, year: number): string {
 	return `${indicator}:${year}`;
@@ -66,9 +74,15 @@ class DroughtState {
 
 
 	years = $derived.by(() => {
-		if (this.category === 'spei') return [...VALID_SPEI_YEARS];
+		if (this.category === 'spei') return [...speiYearsFor(this.speiSubtype)];
 		if (this.selectedIndicator === 'dhi') return ALL_YEARS;
 		return this.currentData ? availableYears(this.currentData, this.selectedIndicator) : ALL_YEARS;
+	});
+
+	/** Months selectable for the current view (SPEI 2026 only runs Jan–Aug). */
+	months = $derived.by(() => {
+		const n = this.category === 'spei' ? (SPEI_MONTHS_BY_YEAR[this.selectedYear] ?? 12) : 12;
+		return Array.from({ length: n }, (_, i) => i + 1);
 	});
 
 	continuousDomain: Domain | null = $derived(
@@ -83,15 +97,21 @@ class DroughtState {
 	setCategory(cat: LayerCategory) {
 		this.category = cat;
 		if (cat === 'spei') {
-			if (!VALID_SPEI_YEARS.includes(this.selectedYear as any)) {
+			if (!speiYearsFor(this.speiSubtype).includes(this.selectedYear)) {
 				this.selectedYear = 2015;
 			}
+			this.clampSpeiMonth();
 		}
 	}
 
 	setSpeiSubtype(sub: SpeiSubtype) {
-		this.setCategory('spei');
 		this.speiSubtype = sub;
+		this.setCategory('spei');
+	}
+
+	private clampSpeiMonth() {
+		const max = SPEI_MONTHS_BY_YEAR[this.selectedYear] ?? 12;
+		if (this.selectedMonth > max) this.selectedMonth = max;
 	}
 
 	setDroughtIndicator(indicator: IndicatorId) {
@@ -101,10 +121,11 @@ class DroughtState {
 	}
 
 	setYear(year: number) {
-		if (this.category === 'spei' && !VALID_SPEI_YEARS.includes(year as any)) {
+		if (this.category === 'spei' && !speiYearsFor(this.speiSubtype).includes(year)) {
 			return;
 		}
 		this.selectedYear = year;
+		if (this.category === 'spei') this.clampSpeiMonth();
 		if (this.category === 'drought') {
 			this.ensureLoaded(this.selectedIndicator, year);
 		}

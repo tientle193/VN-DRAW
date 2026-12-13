@@ -12,8 +12,11 @@ export const GWR_RASTER_BOUNDS: LatLngBoundsExpression = [
 
 /**
  * Returns the path to the static raster PNG for a given year and month.
+ * 2026 SPEI (0.25° grid) is rendered into the same EPSG:3857 frame and colour
+ * ramp by scripts/render_spei_rasters.py, so it shares GWR_RASTER_BOUNDS.
  */
 export function getGwrRasterUrl(year: number, month: number): string {
   const mm = String(month).padStart(2, '0');
+  if (year === 2026) return `${base}/rasters/spi2026/spei_${year}_${mm}.png`;
   return `${base}/rasters/gwr/gwr_spei_${year}_${mm}.png`;
 }

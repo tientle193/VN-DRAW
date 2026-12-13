@@ -141,7 +141,7 @@
                 value={droughtState.selectedMonth}
                 onchange={(e) => droughtState.setMonth(Number(e.currentTarget.value))}
             >
-                {#each Array.from({ length: 12 }, (_, i) => i + 1) as m (m)}
+                {#each droughtState.months as m (m)}
                     <option value={m}>Month {String(m).padStart(2, '0')}</option>
                 {/each}
             </select>
@@ -172,7 +172,9 @@
 
         {#if isSpei}
             {#if speiSubtype === 'gwr'}
-                <p class="legend-title">GWR Downscaled SPEI ({periodLabel})</p>
+                <p class="legend-title">
+                    {droughtState.selectedYear === 2026 ? 'SPEI (0.25°)' : 'GWR Downscaled SPEI'} ({periodLabel})
+                </p>
                 <div class="spei-bar"></div>
                 <div class="gradient-labels">
                     <span>&le; -2.0</span>
