@@ -31,7 +31,7 @@ jobs:
 
       - run: pnpm run build
         env:
-          BASE_PATH: '/VN-DRAW-Trial'
+          BASE_PATH: '/VN-DRAW'
 
       - uses: actions/upload-pages-artifact@v3
         with:
